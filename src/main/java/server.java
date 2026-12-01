@@ -1189,6 +1189,9 @@ class GB {
     public static String newTft15LinuxParaSet = "/home/pi/kevin/newTft15/paraSet.json";
     public static String newTft6WinParaSet = "D:/kevinJosnPcSync/newA30PcSet/paraSet.json";
     public static String newTft6LinuxParaSet = "/home/txa29/newA30PcSetExe/paraSet.json";
+    public static String new281WinParaSet = "D:/kevinJosnPcSync/new281Set/paraSet.json";
+    public static String new281LinuxParaSet = "/home/txa29/newA30PcSetExe/paraSet.json";
+
 
     public static int min_js_f = 0;
     public static String systemName = "";
@@ -1237,6 +1240,7 @@ class GB {
             if ("flyingEagle".equals(sysName)) return GB.flyingEagleWinParaSet;
             if ("newTft15".equals(sysName)) return GB.newTft15WinParaSet;
             if ("newTft6".equals(sysName)) return GB.newTft6WinParaSet;
+            if ("new281".equals(sysName)) return GB.new281WinParaSet;
             return "";
         } else {
             GB.osName = "linux";
@@ -1247,7 +1251,7 @@ class GB {
             if ("sip6In1Ui".equals(sysName)) return GB.sip6In1UiLinuxParaSet;
             if ("flyingEagle".equals(sysName)) return GB.flyingEagleLinuxParaSet;
             if ("newTft15".equals(sysName)) return GB.newTft15LinuxParaSet;
-            if ("newTft6".equals(sysName)) return GB.newTft6LinuxParaSet;
+            if ("new281".equals(sysName)) return GB.new281LinuxParaSet;
             return "";
         }
     }

@@ -221,7 +221,6 @@ class NewTft15 {
             if (gr.language === "english")
                 st.butvt[9] = "OPEN";
         }
-
         if (op.spFlag === 1) {
             st.butvt[11] = "5:30保護<br>已開啟";
             if (gr.language === "english") {

@@ -1,0 +1,111 @@
+New281 I/O source audit (2026-11-24)
+Source-level only. No hardware deployment, field wiring test, or label changes.
+src/main/webapp/new281.js
+X:/fpgaNew281/new281/new281.srcs/sources_1/new/fpga_top.v
+X:/fpgaNew281/new281/vitis_demo/myVitis/src/main.c
+X:/fpgaNew281/new281/new281.srcs/constrs_1/new/fpga_pin_map.xdc
+D:/kevinJosnPcSync/js281/tft6Dos/CPP/tft6.cpp
+
+FPGA -> BRAM -> loadIoData -> UART cmd 0x1000/block 0xB032 -> Java Main.java -> WebSocket ret~tick -> NewA101.chkWatch().
+Inputs: BRAM[133..135] raw debounced opto[0..71], little-endian bytes.
+Outputs: BRAM[140] w_out_flags_reg[23:0], little-endian bytes; NOT direct xout/xdlo indices.
+DOS and web both light selected indicators when bit=0.
+12 legacy EF input slots currently read raw opto[56..67], NOT EF status in BRAM[75][11:0].
+Some legacy Chinese labels do not match current RTL signal names; see each row below.
+Additional defect: main.c:456 writes outputFlagA into the timer payload that Java interprets as timerA.
+
+INPUT: index | row,col (1-based) | web | DOS | byte.bit | actual RTL / FPGA package pin | finding
+0 | 1,1 | 外門鎖備用1 | EXT INT1 | 2.7 | ex_rad_intk1_if / P17 | Hardware bit traced; legacy label semantics require review
+1 | 1,2 | 外門鎖備用2 | EXT INT2 | 3.0 | ex_rad_intk2_if / P16 | Hardware bit traced; legacy label semantics require review
+2 | 1,3 | BSC 致能 | BSC EN | 1.6 | pulse_enabled_if / J21 | Hardware bit traced; legacy label semantics require review
+3 | 1,4 | 短撬開關預備 | CB RDY | 6.3 | crowbar_rdy_if / K22 | Hardware bit traced; legacy label semantics require review
+4 | 1,5 | 低壓短路開關 | LV SW | 6.4 | sol1_curr_norm_if / M22 | Hardware bit traced; legacy label semantics require review
+5 | 1,6 | 螺管電壓 | SOL | 6.5 | sol2_curr_norm_if / N22 | Hardware bit traced; legacy label semantics require review
+6 | 2,1 | 無故障 | NOT FLT | 8.3 | opto_in_debounced[67] (no named _IF) / U20 | MISMATCH: legacy expects fault_ef
+7 | 2,2 | 負載 | LOAD | 2.5 | wg_sw_l_pos_if / N18 | Hardware bit traced; legacy label semantics require review
+8 | 2,3 | 天線 | ANT | 2.6 | wg_sw_a_pos_if / P22 | Hardware bit traced; legacy label semantics require review
+9 | 2,4 | 離子電源 | ION PS | 6.2 | ion_2_norm_if / J22 | Hardware bit traced; legacy label semantics require review
+10 | 2,5 | 燈絲電壓 | FIL | 7.4 | opto_in_debounced[60] (no named _IF) / P19 | MISMATCH: legacy expects w_twt1_fb_on_ef
+11 | 2,6 | 偏壓 | BIAS | 7.5 | opto_in_debounced[61] (no named _IF) / T21 | MISMATCH: legacy expects w_twt2_fb_on_ef
+12 | 3,1 | +25V 電源B | +25V PSB | 2.3 | p25a_if / L18 | Hardware bit traced; legacy label semantics require review
+13 | 3,2 | +15V 電源B | +15V PSB | 2.4 | p15a_if / N17 | Hardware bit traced; legacy label semantics require review
+14 | 3,3 | 輻射啟動 | RAD ON | 8.2 | opto_in_debounced[66] (no named _IF) / V18 | MISMATCH: legacy expects radiation_ef
+15 | 3,4 | 後級放大左門鎖 | PA DIL | 5.7 | door3_if / L16 | Hardware bit traced; legacy label semantics require review
+16 | 3,5 | 後級放大右門鎖 | PA DIR | 6.0 | door4_if / N15 | Hardware bit traced; legacy label semantics require review
+17 | 3,6 | 高壓短路開關 | HV SW | 6.1 | ion_1_norm_if / H22 | Hardware bit traced; legacy label semantics require review
+18 | 4,1 | 柵極電壓 | GRID | 2.0 | grid_drive_ps2_norm_if / L21 | Hardware bit traced; legacy label semantics require review
+19 | 4,2 | +5V 電源B | +5V PSB | 2.1 | p5a_if / M21 | Hardware bit traced; legacy label semantics require review
+20 | 4,3 | 高壓控制器 | HVC | 2.2 | beam_reg_2_if / K19 | Hardware bit traced; legacy label semantics require review
+21 | 4,4 | 高壓控制器水流 | HVC AF | 5.4 | extra_if / J20 | Hardware bit traced; legacy label semantics require review
+22 | 4,5 | 高壓櫃左門鎖 | HV DIL | 5.5 | door1_if / L20 | Hardware bit traced; legacy label semantics require review
+23 | 4,6 | 高壓櫃右門鎖 | HV DIR | 5.6 | door2_if / M20 | Hardware bit traced; legacy label semantics require review
+24 | 5,1 | +25V 電源A | +25V PSA | 8.1 | opto_in_debounced[65] (no named _IF) / U16 | MISMATCH: legacy expects p25v_ps_norm_ef
+25 | 5,2 | +15V 電源A | +15V PSA | 7.6 | opto_in_debounced[62] (no named _IF) / T20 | MISMATCH: legacy expects p15v_ps_norm_ef
+26 | 5,3 | -15V 電源B | -15V PSB | 1.7 | n15a_if / K21 | Hardware bit traced; legacy label semantics require review
+27 | 5,4 | 高壓櫃上方水流 | HVUP AF | 5.1 | fpa_cab_if / K16 | Hardware bit traced; legacy label semantics require review
+28 | 5,5 | 高壓櫃下方水流 | HVDN AF | 5.2 | twt1_if / K18 | Hardware bit traced; legacy label semantics require review
+29 | 5,6 | 行波管氣流 | TWT AF | 5.3 | twt2_if / J16 | Hardware bit traced; legacy label semantics require review
+30 | 6,1 | 脈波抑制 | PLS INH | 7.1 | opto_in_debounced[57] (no named _IF) / N14 | MISMATCH: legacy expects fl_ps_inhib_ef
+31 | 6,2 | +5V 電源A | +5V PSA | 8.0 | opto_in_debounced[64] (no named _IF) / T16 | MISMATCH: legacy expects p5v_ps_norm_ef
+32 | 6,3 | -15V 電源A | -15V PSA | 7.7 | opto_in_debounced[63] (no named _IF) / R18 | MISMATCH: legacy expects n15v_ps_norm_ef
+33 | 6,4 | 矽控整流器水流 | SCR WF | 4.6 | extra2_if / G16 | Hardware bit traced; legacy label semantics require review
+34 | 6,5 | 微波負載水流 | MW WF | 4.7 | hvps_cab_if / H19 | Hardware bit traced; legacy label semantics require review
+35 | 6,6 | 後級放大溫度 | PA HUM | 5.0 | beam_booster_if / H18 | Hardware bit traced; legacy label semantics require review
+36 | 7,1 | 遙控重置 | REM RST | 1.4 | remote_f_rst_if / M18 | Hardware bit traced; legacy label semantics require review
+37 | 7,2 | 微波負載 | RF LOAD | 1.5 | load_ant_sel_if / H20 | Hardware bit traced; legacy label semantics require review
+38 | 7,3 | 高壓抑制 | HV INH | 7.0 | opto_in_debounced[56] (no named _IF) / M16 | MISMATCH: legacy expects fl_hv_inhib_ef
+39 | 7,4 | 行波管水流 | TWT WF | 4.3 | twt_2_if / W20 | Hardware bit traced; legacy label semantics require review
+40 | 7,5 | 微波隔離器水流 | ISO WF | 4.4 | mw_comp_if / W21 | Hardware bit traced; legacy label semantics require review
+41 | 7,6 | 降壓開關水流 | BUCK WF | 4.5 | extra1_if / AA20 | Hardware bit traced; legacy label semantics require review
+42 | 8,1 | 正常模式 | NORMAL | 1.1 | normal_mode_if / P14 | Hardware bit traced; legacy label semantics require review
+43 | 8,2 | 戰備短路 | BAT SHRT | 0.7 | battle_short_if / J15 | Hardware bit traced; legacy label semantics require review
+44 | 8,3 | 本機重置 | LOC RST | 1.0 | ll_tf_rst_if / K14 | Hardware bit traced; legacy label semantics require review
+45 | 8,4 | 高壓箱櫃氣溫 | HV AT | 4.0 | air_temp2_if / V19 | Hardware bit traced; legacy label semantics require review
+46 | 8,5 | 變壓器水流 | XFMR WF | 4.1 | hvps_if / Y18 | Hardware bit traced; legacy label semantics require review
+47 | 8,6 | 扼流器水流 | CHK WF | 4.2 | twt_1_if / U21 | Hardware bit traced; legacy label semantics require review
+48 | 9,1 | 遙控 | REMOTE | 0.6 | local_ctl_if / J19 | Hardware bit traced; legacy label semantics require review
+49 | 9,2 | 燈絲半載 | KA MODE | 1.3 | keep_alive_if / P21 | Hardware bit traced; legacy label semantics require review
+50 | 9,3 | 待命模式 | STANDBY | 1.2 | stdby_mode_if / T19 | Hardware bit traced; legacy label semantics require review
+51 | 9,4 | 水流溫度 | WT | 3.5 | water_temp_if / R16 | Hardware bit traced; legacy label semantics require review
+52 | 9,5 | 高壓箱櫃濕度 | HV HUM | 3.6 | air_temp0_if / V17 | Hardware bit traced; legacy label semantics require review
+53 | 9,6 | 後級放大氣溫 | PA AT | 3.7 | air_temp1_if / U17 | Hardware bit traced; legacy label semantics require review
+54 | 10,1 | 高壓關閉 | HV OFF | 0.3 | hv_off_if / H15 | Hardware bit traced; legacy label semantics require review
+55 | 10,2 | 脈波開啟 | PLS ON | 0.4 | pulsing_on_if / H17 | Hardware bit traced; legacy label semantics require review
+56 | 10,3 | 脈波關閉 | PLS OFF | 0.5 | pulsing_off_if / J17 | Hardware bit traced; legacy label semantics require review
+57 | 10,4 | 高壓過低 | HV LOW | 7.2 | opto_in_debounced[58] (no named _IF) / N19 | MISMATCH: legacy expects fl_hv_low_ef
+58 | 10,5 | 高壓過高 | HV HI | 7.3 | opto_in_debounced[59] (no named _IF) / R19 | MISMATCH: legacy expects fl_hv_high_ef
+59 | 10,6 | 導波管壓力 | WG PRES | 3.4 | wg_press_if / P15 | Hardware bit traced; legacy label semantics require review
+60 | 11,1 | 電源開啟 | PWR ON | 0.0 | power_on_if / G15 | Hardware bit traced; legacy label semantics require review
+61 | 11,2 | 電源關閉 | PWR OFF | 0.1 | power_off_if / G17 | Hardware bit traced; legacy label semantics require review
+62 | 11,3 | 高壓開啟 | HV ON | 0.2 | hv_on_if / G18 | Hardware bit traced; legacy label semantics require review
+63 | 11,4 | 短撬開關觸發 | CB FIRD | 3.1 | crowbar_fired_if / T18 | Hardware bit traced; legacy label semantics require review
+64 | 11,5 | 離子電流備用 | ION I SP | 3.2 | ex_ion_curr1_if / U18 | Hardware bit traced; legacy label semantics require review
+65 | 11,6 | 離子電流 | ION I | 3.3 | ex_ion_curr2_if / R17 | Hardware bit traced; legacy label semantics require review
+
+OUTPUT: index | row,col (1-based) | Chinese | English | DOS | byte.bit | RTL
+0 | 1,1 | 天線系統 | SUB SYS | SUB SYS | 2.1 | sub_sys_norm_of
+1 | 1,2 | 低壓致能 | LVPS EN | LVPS EN | 0.7 | fil_bias_en_of
+2 | 2,1 | 門鎖 | DR INT | DR INT | 1.6 | ors_cls_of
+3 | 2,2 | 外門鎖 | EXT INT | EXT INT | 2.6 | ext_int_cls_of
+4 | 3,1 | 離子電流 | ION I | ION I | 1.5 | ex_ion_i_of
+5 | 3,2 | 冷卻系統 | COOLING | COOLING | 0.4 | cool_sys_nm_of
+6 | 4,1 | 負載 | LOAD | LOAD | 2.5 | load_pos_of
+7 | 4,2 | 天線 | ANT | ANT | 0.6 | wg_sw_ctlen_of
+8 | 5,1 | 燈絲半載 | KA MODE | KA MODE | 1.1 | keep_alive_mode_of
+9 | 5,2 | 輻射啟動 | RAD ON | RAD ON | 2.3 | rad_on_of
+10 | 6,1 | 正常模式 | NORMAL | NORMAL | 2.7 | normal_mode_of
+11 | 6,2 | 待命模式 | STANDBY | STANDBY | 2.0 | standby_of
+12 | 7,1 | 偵錯邏輯致能 | F/L EN | F/L EN | 2.2 | fl_enable_of
+13 | 7,2 | 無重置 | NOT RST | NOT RST | 1.2 | fault_reset_of
+14 | 8,1 | 短撬開關觸發 | CB FIRD | CB FIRD | 1.3 | crowbar_fired_of
+15 | 8,2 | 故障 | FAULT | FAULT | 2.4 | fault_of
+16 | 9,1 | 本機模式 | LOCAL | LOCAL | 1.0 | local_control_of
+17 | 9,2 | 戰備短路 | BAT SHRT | BAT SHRT | 1.4 | battle_short_of
+18 | 10,1 | 脈波啟動 | PLS ON | PLS ON | 0.3 | pulse_trig_of
+19 | 10,2 | 脈波致能 | PLS EN | PLS EN | 0.2 | pulsing_enabled_of
+20 | 11,1 | 高壓預備 | HV RDY | HV RDY | 1.7 | hv_ready_of
+21 | 11,2 | 高壓啟動 | HV ON | HV ON | 0.1 | hv_enable_of
+22 | 12,1 | 電源致能 | PWR EN | PWR EN | 0.5 | lvps_rect_en_of
+23 | 12,2 | 電源啟動 | PWR ON | PWR ON | 0.0 | power_on_of
+
+PASS: actual UI labels and active-low colors tested for 72 input and 24 output single-low cases. This does NOT validate the EF source or live electrical wiring.

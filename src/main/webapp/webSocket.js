@@ -122,6 +122,7 @@ class MyWebSocket {
         try {
             if (self.wsok.readyState) {
                 self.wsok.send(JSON.stringify(obj));
+                //console.log("sendObj");
 
             }
         } catch (ex) {

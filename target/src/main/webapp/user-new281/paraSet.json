@@ -1,0 +1,79 @@
+{
+    "dsc~dataType": "int,float,str,intStr,floatStr,intA,floatA,ipStr",
+    "version": "2.0",
+    "dsc~version": {
+        "title": "版本",
+        "readOnly_f": 1,
+        "getType": "floatStr"
+    },
+    "systemName": "new281Set",
+    "dsc~systemName": {
+        "title": "系統名稱",
+        "getType": "str"
+    },
+    "webSocketAddr": "",
+    "dsc~webSocketAddr": {
+        "title": "webSocketAddr",
+        "getType": "ipStr"
+    },
+    "appId": 1,
+    "dsc~appId": {
+        "title": "軟體名稱",
+        "enum": [
+            "1: New A30控制器"
+        ],
+        "getType": "incEnum"
+    },
+    "emulate": 0,
+    "dsc~emulate": {
+        "title": "系統模擬",
+        "enum": [
+            "關閉",
+            "開啟"
+        ],
+        "getType": "buttonRadio"
+    },
+    "paraSetPassword": "12345",
+    "dsc~paraSetPassword": {
+        "title": "參數設定密碼",
+        "getType": "natureStr"
+    },
+
+    "uart0Port": "COM5",
+    "dsc~uart0Port": {
+        "title": "串列通道1 位址",
+        "getType": "str"
+    },
+
+    "uart1Port": "COM29",
+    "dsc~uart1Port": {
+        "title": "串列通道2 位址",
+        "getType": "str"
+    },
+
+    "laGroupCh": 7,
+    "dsc~laGroupCh": {
+        "title": "數位波形群組",
+        "getType": "nature",
+        "min": 0,
+        "max": 7
+    },
+    "uart0Boudrate": 460800,
+    "dsc~uart0Boudrate": {
+        "title": "串列通道1速率",
+        "getType": "intEnum",
+        "enum": [
+            4000000,
+            2000000,
+            921600,
+            460800,
+            115200,
+            57600,
+            38400,
+            19200,
+            9600
+        ]
+    },
+    "dsc~line1": "===============================================================================",
+   "dsc~end": 0
+}

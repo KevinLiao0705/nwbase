@@ -962,7 +962,7 @@ class Block {
             ipObj.cnt = 0;
             var value;
             var debug_f = 0;
-            if (ipObj.inputName === "self.fatherMd.fatherMd.fatherMd.stas.selectValueA#2") {
+            if (ipObj.inputName === "self.fatherMd.stas.meterValueA#0") {
                 debug_f = 1;
             }
             if (ipObj.type === "directReg") {

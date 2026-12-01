@@ -47,6 +47,10 @@ class GlobalRes {
             self.deviceId = "newTft6Set";
             self.appType = "Model~NewTft6~base.sys0";
         }
+        if (self.systemName === "new281") {
+            self.deviceId = "new281Set";
+            self.appType = "Model~New281~base.sys0";
+        }
 
 
     }
@@ -60,6 +64,7 @@ class GlobalRes {
         //this.systemName = "flyingEagle";
         //this.systemName = "newTft15";
         //this.systemName = "newTft6";
+        //this.systemName = "new281";
         this.appId = 0;
         this.debug_f = 0;
 

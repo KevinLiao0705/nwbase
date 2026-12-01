@@ -76,6 +76,7 @@ class DummyTargetMaster {
 
 
             if (rd.pulseFormInf) {
+
                 var plow = rd.pulseFormInf[0];
                 var phigh = rd.pulseFormInf[1];
                 var freq = rd.pulseFormInf[2];
@@ -83,6 +84,14 @@ class DummyTargetMaster {
                     var duty = phigh * 100 / (plow + phigh);
                     phigh = (phigh / 160).toFixed(1);
                     duty = duty.toFixed(1);
+                    gr.radarData.errPulseWidthStatus = 1;
+                    if (phigh > gr.paraSet.errPulseWidthMax) {
+                        gr.radarData.errPulseWidthStatus = 2;
+                    }
+                    gr.radarData.errPulseDutyStatus = 1;
+                    if (duty > gr.paraSet.errPulseDutyMax) {
+                        gr.radarData.errPulseDutyStatus = 2;
+                    }
                     freq = ((freq + 290) / 100).toFixed(2);
                     gr.footBarMessageText = "Width:" + phigh + " us, Duty:" + duty + "%, Freq:" + freq + " GHz";
                     if ((gr.radarData.systemStatus0 >> 25) & 1)
@@ -93,6 +102,10 @@ class DummyTargetMaster {
                     gr.radarData.pulseOn_f = 1;
                     gr.radarData.pulseOnTime = 0;
                 }
+
+
+
+
             }
 
             if (gr.degug_f)
@@ -1430,12 +1443,15 @@ class TargetPane {
             if ((statusFlag >> 15) & 1) {
                 for (var i = 0; i < 5; i++)
                     st.radarStatusColor[i + 1] = "#cfc";
+                st.radarStatusColor[2] = "#888";
+                st.radarStatusColor[3] = "#888";
+
                 if ((statusFlag >> 0) & 1)
                     st.radarStatusColor[1] = "#fcc";
                 if ((statusFlag >> 1) & 1)
-                    st.radarStatusColor[2] = "#fcc";
+                    st.radarStatusColor[2] = "#cfc";
                 if ((statusFlag >> 2) & 1)
-                    st.radarStatusColor[3] = "#fcc";
+                    st.radarStatusColor[3] = "#cfc";
                 if ((statusFlag >> 3) & 1)
                     st.radarStatusColor[4] = "#fcc";
                 if ((statusFlag >> 4) & 1)
@@ -1528,7 +1544,7 @@ class TargetPane {
         for (var i = 0; i < 15; i++) {
             var cname = lyMaps["mainBody"] + "~" + lyInx++;
             var opts = {};
-            opts.fontSize = "0.5rh";
+            opts.fontSize = "0.4rh";
             opts.innerText = "";
             var watchReg = "self.fatherMd.stas.radarStatusText[" + i + "]";
             md.setInputWatch(opts, "directName", watchReg, "innerText", 1);
@@ -2152,6 +2168,14 @@ class DummyTargetSub {
                     var duty = phigh * 100 / (plow + phigh);
                     phigh = (phigh / 160).toFixed(1);
                     duty = duty.toFixed(1);
+                    gr.radarData.errPulseWidthStatus = 1;
+                    if (phigh > gr.paraSet.errPulseWidthMax) {
+                        gr.radarData.errPulseWidthStatus = 2;
+                    }
+                    gr.radarData.errPulseDutyStatus = 1;
+                    if (duty > gr.paraSet.errPulseDutyMax) {
+                        gr.radarData.errPulseDutyStatus = 2;
+                    }
                     freq = ((freq + 290) / 100).toFixed(2);
                     gr.footBarMessageText = "Width:" + phigh + " us, Duty:" + duty + "%, Freq:" + freq + " GHz";
                     if ((gr.radarData.systemStatus0 >> 25) & 1)
@@ -2503,11 +2527,17 @@ class SubRadarPane {
 
         if (md.fatherMd.mdClass.subRxFromCtr_f) {
             wa[3] = ((rd.systemStatus1 >> 7) & 1) + 1;
-            wa[4] = ((rd.systemStatus1 >> 8) & 1) + 1;
-            wa[5] = ((rd.systemStatus1 >> 9) & 1) + 1;
-            wa[6] = 1;
-            if ((rd.systemStatus1 >> 10) & 3)
-                wa[6] = 2;
+            wa[4] = ((rd.systemStatus1 >> 8) & 1) ;
+            wa[5] = ((rd.systemStatus1 >> 9) & 1) ;
+
+            var pulseWidthStatus = gr.radarData.errPulseWidthStatus;
+            var pulseDutyStatus = gr.radarData.errPulseDutyStatus;
+            var pulseStatus = 0;
+            if (pulseWidthStatus === 1 && pulseDutyStatus === 1)
+                pulseStatus = 1;
+            if (pulseWidthStatus === 2 || pulseDutyStatus === 2)
+                pulseStatus = 2;
+            wa[6] = pulseStatus;
             wa[7] = ((rd.systemStatus1 >> 17) & 1) + 1;
 
             //===================================
@@ -5893,7 +5923,6 @@ class DummyTargetCtrPane {
                 return["55.3", "#ddd", 55.3];
             */
 
-
             if (data <= 0 || data > 1000)
                 return ["", "#ddd", 0];
             data = 1000 - data;
@@ -5949,11 +5978,13 @@ class DummyTargetCtrPane {
             var valueStr = "" + value.toFixed(fixed);
             var valueColor = "#ddd";
             if (value < gr.paraSet[preText + name + "LimD"] && value !== 0)
-                valueColor = "#fcf";
-            if (value >= gr.paraSet[preText + name + "LimD"])
-                valueColor = "#cfc";
+                valueColor = "#ff8";
+            if (value >= gr.paraSet[preText + name + "LimD"]){
+                valueColor = "#8f8";
+                //gr.syncData.webStatus,
+            }    
             if (value > gr.paraSet[preText + name + "LimU"])
-                valueColor = "#fcc";
+                valueColor = "#faa";
 
 
 
@@ -6117,8 +6148,6 @@ class DummyTargetCtrPane {
         //var pulseWidthErr = (gr.radarData.systemStatus1 >> 10) & 1;
         //var pulseDutyErr = (gr.radarData.systemStatus1 >> 11) & 1;
 
-        var pulseWidthStatus = gr.radarData.errPulseWidthStatus;
-        var pulseDutyStatus = gr.radarData.errPulseDutyStatus;
 
 
         var sspaPowerStatusA = gr.radarData.sspaPowerStatusAA;
@@ -6129,10 +6158,10 @@ class DummyTargetCtrPane {
             if ((sspaPowerStatusA[i] >> 4) & 1)
                 powerOn_f = 1;
         }
-
-
         var moduleOn_f = (gr.radarData.systemStatus0 >> 24) & 1;
 
+        var pulseWidthStatus = gr.radarData.errPulseWidthStatus;
+        var pulseDutyStatus = gr.radarData.errPulseDutyStatus;
         var pulseStatus = 0;
         if (pulseWidthStatus === 1 && pulseDutyStatus === 1)
             pulseStatus = 1;
